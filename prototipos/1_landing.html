@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investment Vaults Manager — Organiza tu inversión por objetivos</title>
+  <meta name="description" content="Gestiona tus inversiones por objetivos con huchas (vaults) inteligentes. Fondo de emergencia, largo plazo, universidad… todo en un solo lugar." />
+
+  <!-- Tipografía -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Iconos -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ---------- Tokens ---------- */
+    :root {
+      --bg: #F7F8FA;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --text-2: #64748B;
+      --border: #E2E8F0;
+      --accent: #10B981;
+      --accent-hover: #059669;
+      --accent-soft: #ECFDF5;
+      --danger: #EF4444;
+      --info: #2563EB;
+      --shadow-sm: 0 1px 3px rgba(15,23,42,.06);
+      --shadow-md: 0 4px 12px rgba(15,23,42,.08);
+      --shadow-lg: 0 12px 32px rgba(15,23,42,.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --max: 1200px;
+    }
+
+    /* ---------- Reset ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+    /* ---------- Layout helpers ---------- */
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+    .section { padding: 96px 0; }
+    .section-title { font-size: 32px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 12px; }
+    .section-sub { color: var(--text-2); font-size: 17px; margin: 0 0 48px; max-width: 620px; }
+
+    /* ---------- Navbar ---------- */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow .2s ease;
+    }
+    .navbar.scrolled { box-shadow: var(--shadow-sm); }
+    .navbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #34D399);
+      display: grid; place-items: center; color: #fff;
+      box-shadow: 0 4px 12px rgba(16,185,129,.35);
+    }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a { color: var(--text-2); font-size: 15px; font-weight: 500; transition: color .15s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; border-radius: var(--radius-sm);
+      font-weight: 600; font-size: 15px; line-height: 1;
+      transition: transform .12s ease, background .15s ease, box-shadow .15s ease, color .15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(16,185,129,.25); }
+    .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 14px rgba(16,185,129,.35); }
+    .btn-ghost { background: transparent; color: var(--text); }
+    .btn-ghost:hover { background: #EEF1F5; }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: #CBD5E1; background: #FAFBFC; }
+    .btn-lg { padding: 14px 26px; font-size: 16px; border-radius: 10px; }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: 140px 0 80px; position: relative; overflow: hidden; }
+    .hero::before {
+      content: ""; position: absolute; inset: -20% -10% auto -10%; height: 600px;
+      background: radial-gradient(60% 60% at 50% 0%, rgba(16,185,129,.14), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center;
+      position: relative;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--accent-soft); color: #047857;
+      font-size: 13px; font-weight: 600; margin-bottom: 20px;
+      border: 1px solid #D1FAE5;
+    }
+    .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(16,185,129,.2); }
+    .hero h1 {
+      font-size: 52px; line-height: 1.08; letter-spacing: -.03em;
+      font-weight: 800; margin: 0 0 20px;
+    }
+    .hero h1 .accent { color: var(--accent); }
+    .hero p.lead { font-size: 18px; color: var(--text-2); max-width: 520px; margin: 0 0 32px; }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+    .hero-trust { display: flex; align-items: center; gap: 20px; color: var(--text-2); font-size: 13.5px; }
+    .hero-trust .avatars { display: flex; }
+    .hero-trust .avatars span {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+      display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff;
+      margin-left: -8px;
+    }
+    .hero-trust .avatars span:first-child { margin-left: 0; }
+
+    /* ---------- Hero mock card ---------- */
+    .mock {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    .mock-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+    .mock-title { font-size: 13px; color: var(--text-2); font-weight: 500; }
+    .mock-total { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; }
+    .mock-badge { background: var(--accent-soft); color: #047857; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+    .mock-chart { height: 90px; margin: 8px 0 16px; }
+    .mock-vaults { display: grid; gap: 10px; }
+    .mock-vault {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 10px; background: #FAFBFC; border: 1px solid #F1F5F9;
+    }
+    .mock-vault .icon {
+      width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .mock-vault .info { flex: 1; min-width: 0; }
+    .mock-vault .name { font-size: 13.5px; font-weight: 600; }
+    .mock-vault .bar { height: 5px; background: #E2E8F0; border-radius: 999px; margin-top: 6px; overflow: hidden; }
+    .mock-vault .bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+    .mock-vault .amount { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+    /* ---------- Features ---------- */
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .feature {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s;
+    }
+    .feature:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #D1FAE5; }
+    .feature .icon-wrap {
+      width: 44px; height: 44px; border-radius: 11px;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; margin-bottom: 18px;
+    }
+    .feature h3 { font-size: 17px; font-weight: 600; margin: 0 0 8px; letter-spacing: -.01em; }
+    .feature p { color: var(--text-2); font-size: 14.5px; margin: 0; }
+
+    /* ---------- Steps ---------- */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; position: relative; }
+    .step { text-align: left; }
+    .step .num {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--text); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 15px;
+      margin-bottom: 16px;
+    }
+    .step h3 { font-size: 17px; font-weight: 600; margin: 0 0 6px; }
+    .step p { color: var(--text-2); font-size: 14.5px; margin: 0; }
+
+    /* ---------- CTA band ---------- */
+    .cta-band {
+      background: linear-gradient(135deg, #0F172A 0%, #134E4A 100%);
+      border-radius: 20px; padding: 56px 48px; color: #fff;
+      display: flex; align-items: center; justify-content: space-between; gap: 32px;
+      position: relative; overflow: hidden;
+    }
+    .cta-band::after {
+      content: ""; position: absolute; right: -80px; top: -80px;
+      width: 320px; height: 320px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,.4), transparent 70%);
+      pointer-events: none;
+    }
+    .cta-band h2 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 8px; position: relative; }
+    .cta-band p { color: #CBD5E1; margin: 0; position: relative; }
+
+    /* ---------- Footer ---------- */
+    .footer { border-top: 1px solid var(--border); padding: 40px 0; color: var(--text-2); font-size: 14px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+      .hero h1 { font-size: 42px; }
+      .features-grid, .steps { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .cta-band { flex-direction: column; align-items: flex-start; text-align: left; padding: 40px 28px; }
+    }
+    @media (max-width: 520px) {
+      .hero { padding: 120px 0 60px; }
+      .hero h1 { font-size: 34px; }
+      .section { padding: 64px 0; }
+      .section-title { font-size: 26px; }
+      .nav-actions .btn-ghost { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ NAVBAR ============ -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark"><i data-lucide="vault" width="18" height="18"></i></span>
+        Investment Vaults
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#features">Funciones</a>
+        <a href="#how">Cómo funciona</a>
+        <a href="#faq">Preguntas</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="2_login.html" class="btn btn-ghost">Iniciar sesión</a>
+        <a href="2_register.html" class="btn btn-primary">Empezar gratis</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="pill"><span class="dot"></span> Tu cartera, organizada por objetivos</span>
+          <h1>Invierte con <span class="accent">propósito</span>, no por inercia.</h1>
+          <p class="lead">
+            Crea huchas (vaults) para cada objetivo —fondo de emergencia, largo plazo,
+            universidad o ese coche que llevas tiempo mirando— y visualiza tu progreso real,
+            producto a producto.
+          </p>
+          <div class="hero-cta">
+            <a href="2_register.html" class="btn btn-primary btn-lg">
+              Crear mi cuenta <i data-lucide="arrow-right" width="18" height="18"></i>
+            </a>
+            <a href="#how" class="btn btn-outline btn-lg">Ver cómo funciona</a>
+          </div>
+          <div class="hero-trust">
+            <div class="avatars" aria-hidden="true">
+              <span style="background:#10B981">AB</span>
+              <span style="background:#2563EB">MC</span>
+              <span style="background:#F59E0B">LR</span>
+              <span style="background:#0F172A">+9k</span>
+            </div>
+            <span>Datos 100% locales en este prototipo · Sin registro real</span>
+          </div>
+        </div>
+
+        <!-- Mock visual del dashboard -->
+        <div class="mock" aria-hidden="true">
+          <div class="mock-head">
+            <div>
+              <div class="mock-title">Valor total de la cartera</div>
+              <div class="mock-total">42.680,50 €</div>
+            </div>
+            <span class="mock-badge">+8,4% YTD</span>
+          </div>
+          <svg class="mock-chart" viewBox="0 0 320 90" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity=".25"/>
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,70 C40,60 60,72 90,55 C120,38 140,50 170,40 C200,30 220,38 250,22 C280,8 300,14 320,10 L320,90 L0,90 Z" fill="url(#g1)"/>
+            <path d="M0,70 C40,60 60,72 90,55 C120,38 140,50 170,40 C200,30 220,38 250,22 C280,8 300,14 320,10" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <div class="mock-vaults">
+            <div class="mock-vault">
+              <span class="icon" style="background:#ECFDF5;color:#10B981"><i data-lucide="shield" width="16" height="16"></i></span>
+              <div class="info">
+                <div class="name">Fondo de Emergencia</div>
+                <div class="bar"><i style="width:78%"></i></div>
+              </div>
+              <div class="amount">7.800 €</div>
+            </div>
+            <div class="mock-vault">
+              <span class="icon" style="background:#EFF6FF;color:#2563EB"><i data-lucide="trending-up" width="16" height="16"></i></span>
+              <div class="info">
+                <div class="name">Largo Plazo</div>
+                <div class="bar"><i style="width:45%;background:#2563EB"></i></div>
+              </div>
+              <div class="amount">22.400 €</div>
+            </div>
+            <div class="mock-vault">
+              <span class="icon" style="background:#FFFBEB;color:#F59E0B"><i data-lucide="graduation-cap" width="16" height="16"></i></span>
+              <div class="info">
+                <div class="name">Universidad</div>
+                <div class="bar"><i style="width:32%;background:#F59E0B"></i></div>
+              </div>
+              <div class="amount">12.480 €</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURES ============ -->
+    <section class="section" id="features">
+      <div class="container">
+        <h2 class="section-title">Todo lo que necesitas para invertir con cabeza</h2>
+        <p class="section-sub">Diseñado para que sepas en todo momento cuánto tienes, cuánto rinde y para qué estás invirtiendo.</p>
+        <div class="features-grid">
+          <article class="feature">
+            <div class="icon-wrap"><i data-lucide="target" width="22" height="22"></i></div>
+            <h3>Objetivos claros</h3>
+            <p>Cada vault tiene un objetivo en euros y una barra de progreso. Sabes exactamente cuánto te falta.</p>
+          </article>
+          <article class="feature">
+            <div class="icon-wrap"><i data-lucide="pie-chart" width="22" height="22"></i></div>
+            <h3>Distribución transparente</h3>
+            <p>Fondos, ETFs y cripto en un mismo sitio. Ve el peso real de cada producto y su rendimiento.</p>
+          </article>
+          <article class="feature">
+            <div class="icon-wrap"><i data-lucide="zap" width="22" height="22"></i></div>
+            <h3>Aportaciones simuladas</h3>
+            <p>Antes de aportar, ve cómo se reparte tu dinero entre los productos del vault. Sin sorpresas.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="section" id="how" style="background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+      <div class="container">
+        <h2 class="section-title">Tres pasos y estás dentro</h2>
+        <p class="section-sub">Sin papeleos, sin comercializadoras. Solo tú y tus objetivos.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="num">1</div>
+            <h3>Crea tu vault</h3>
+            <p>Ponle nombre, define el objetivo y elige entre fondos, ETFs o cripto.</p>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <h3>Haz tus aportaciones</h3>
+            <p>Reparte tu dinero de forma proporcional entre los productos del vault.</p>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <h3>Sigue tu progreso</h3>
+            <p>Consulta rendimiento, peso y evolución de cada hucha en tiempo real.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA BAND ============ -->
+    <section class="section" id="cta">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>Empieza a organizar tu cartera hoy</h2>
+            <p>Gratis, sin tarjeta y sin registro real en este prototipo.</p>
+          </div>
+          <a href="2_register.html" class="btn btn-primary btn-lg" style="position:relative;z-index:1">
+            Crear mi cuenta <i data-lucide="arrow-right" width="18" height="18"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section" id="faq" style="background:#fff;border-top:1px solid var(--border);">
+      <div class="container">
+        <h2 class="section-title">Preguntas frecuentes</h2>
+        <p class="section-sub">Lo que suele preguntar la gente antes de empezar.</p>
+        <div style="display:grid;gap:12px;max-width:820px;">
+          <details style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px 20px;">
+            <summary style="cursor:pointer;font-weight:600;font-size:15px;">¿Esto es un banco o una comercializadora?</summary>
+            <p style="color:var(--text-2);margin:10px 0 0;font-size:14.5px;">No. Es un gestor de visualización: tú mantienes tus inversiones donde ya las tengas y aquí ves cómo se distribuyen por objetivos.</p>
+          </details>
+          <details style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px 20px;">
+            <summary style="cursor:pointer;font-weight:600;font-size:15px;">¿Se conecta con mi bróker?</summary>
+            <p style="color:var(--text-2);margin:10px 0 0;font-size:14.5px;">En este prototipo no hay conexiones reales: los datos son mock y se guardan en tu navegador.</p>
+          </details>
+          <details style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px 20px;">
+            <summary style="cursor:pointer;font-weight:600;font-size:15px;">¿Puedo editar un vault después de crearlo?</summary>
+            <p style="color:var(--text-2);margin:10px 0 0;font-size:14.5px;">En esta versión no: los productos y el objetivo quedan fijados al crearlo. Podrás crear nuevos vaults cuando quieras.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="brand-mark" style="width:28px;height:28px;border-radius:7px;">
+          <i data-lucide="vault" width="15" height="15"></i>
+        </span>
+        <span>© 2025 Investment Vaults Manager · Prototipo</span>
+      </div>
+      <div class="footer-links">
+        <a href="#features">Funciones</a>
+        <a href="#how">Cómo funciona</a>
+        <a href="2_login.html">Iniciar sesión</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Iconos Lucide
+    lucide.createIcons();
+
+    // Sombra en navbar al hacer scroll
+    const navbar = document.getElementById('navbar');
+    const onScroll = () => navbar.classList.toggle('scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Scroll suave para anclas (por si el navegador no lo aplica)
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const id = a.getAttribute('href');
+        if (id.length > 1) {
+          const el = document.querySelector(id);
+          if (el) {
+            e.preventDefault();
+            const y = el.getBoundingClientRect().top + window.scrollY - 80;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
