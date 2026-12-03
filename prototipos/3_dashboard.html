@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard · Investment Vaults Manager</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg: #F7F8FA; --surface: #FFFFFF;
+      --text: #0F172A; --text-2: #64748B; --border: #E2E8F0;
+      --accent: #10B981; --accent-hover: #059669; --accent-soft: #ECFDF5;
+      --danger: #EF4444; --danger-soft: #FEF2F2;
+      --info: #2563EB; --info-soft: #EFF6FF;
+      --warning: #F59E0B;
+      --shadow-sm: 0 1px 3px rgba(15,23,42,.06);
+      --shadow-md: 0 4px 12px rgba(15,23,42,.08);
+      --shadow-lg: 0 12px 32px rgba(15,23,42,.12);
+      --radius: 12px; --radius-sm: 8px; --max: 1200px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      line-height: 1.6; -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -.01em; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #34D399);
+      display: grid; place-items: center; color: #fff;
+      box-shadow: 0 3px 10px rgba(16,185,129,.35);
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: grid; place-items: center; color: var(--text-2);
+      position: relative; transition: background .15s, color .15s;
+    }
+    .icon-btn:hover { background: #F1F5F9; color: var(--text); }
+    .icon-btn .dot {
+      position: absolute; top: 8px; right: 9px;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--danger); border: 1.5px solid #fff;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: var(--radius-sm);
+      font-weight: 600; font-size: 14px; line-height: 1;
+      transition: transform .12s ease, background .15s ease, box-shadow .15s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(16,185,129,.25); }
+    .btn-primary:hover { background: var(--accent-hover); box-shadow: 0 4px 14px rgba(16,185,129,.35); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: #CBD5E1; background: #FAFBFC; }
+
+    .user-wrap { position: relative; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #0F172A, #334155);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 700; font-size: 13px;
+      transition: transform .12s, box-shadow .15s;
+    }
+    .avatar:hover { transform: scale(1.05); box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
+    .menu {
+      position: absolute; right: 0; top: calc(100% + 8px);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-lg);
+      min-width: 230px; padding: 6px;
+      opacity: 0; visibility: hidden; transform: translateY(-4px);
+      transition: opacity .15s, transform .15s, visibility .15s; z-index: 60;
+    }
+    .menu.open { opacity: 1; visibility: visible; transform: translateY(0); }
+    .menu-head { padding: 10px 12px 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+    .menu-head .name { font-weight: 600; font-size: 14px; }
+    .menu-head .email { color: var(--text-2); font-size: 12.5px; word-break: break-all; }
+    .menu-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 7px;
+      font-size: 14px; color: var(--text); width: 100%; text-align: left;
+      transition: background .12s;
+    }
+    .menu-item:hover { background: #F1F5F9; }
+    .menu-item.danger { color: var(--danger); }
+    .menu-item.danger:hover { background: var(--danger-soft); }
+
+    /* Main */
+    main { padding: 32px 0 64px; }
+    .page-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+    }
+    .page-head h1 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 4px; }
+    .page-head p { color: var(--text-2); margin: 0; font-size: 14.5px; }
+    .page-head .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Summary */
+    .summary {
+      background: linear-gradient(135deg, #0F172A 0%, #134E4A 100%);
+      border-radius: 16px; padding: 28px; color: #fff;
+      display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px;
+      position: relative; overflow: hidden; margin-bottom: 24px;
+    }
+    .summary::after {
+      content: ""; position: absolute; right: -100px; top: -100px;
+      width: 340px; height: 340px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,.35), transparent 70%);
+      pointer-events: none;
+    }
+    .summary > * { position: relative; z-index: 1; }
+    .sum-label { font-size: 13px; color: #94A3B8; font-weight: 500; margin-bottom: 6px; }
+    .sum-total { font-size: 38px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 6px; }
+    .sum-delta { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #34D399; }
+    .sum-delta.neg { color: #FCA5A5; }
+    .sum-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+    .sum-stat { padding: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; }
+    .sum-stat .k { font-size: 12px; color: #94A3B8; margin-bottom: 4px; }
+    .sum-stat .v { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+    .sum-chart { display: flex; flex-direction: column; justify-content: space-between; }
+    .sum-chart svg { width: 100%; height: 140px; }
+
+    /* Leyenda del gráfico */
+    .legend { display: flex; gap: 14px; font-size: 11.5px; color: #CBD5E1; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Toolbar */
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .toolbar h2 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+    .search { position: relative; min-width: 240px; }
+    .search input {
+      width: 100%; padding: 9px 12px 9px 36px;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface); font: inherit; font-size: 14px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16,185,129,.15); }
+    .search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
+
+    /* Vaults */
+    .vaults { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .vault-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s;
+      display: flex; flex-direction: column; gap: 14px; cursor: pointer;
+    }
+    .vault-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: #D1FAE5; }
+    .vault-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .vault-icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+    .vault-title { flex: 1; min-width: 0; }
+    .vault-title h3 {
+      font-size: 15.5px; font-weight: 600; letter-spacing: -.01em;
+      margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .vault-title .obj { color: var(--text-2); font-size: 12.5px; }
+    .vault-amount { text-align: right; }
+    .vault-amount .amt { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+    .vault-amount .ret { font-size: 12.5px; font-weight: 600; }
+    .ret.pos { color: var(--accent); }
+    .ret.neg { color: var(--danger); }
+
+    .vault-chart { height: 44px; }
+    .vault-chart svg { width: 100%; height: 100%; }
+    .progress-line { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+    .progress-line strong { color: var(--text); font-weight: 600; }
+    .progress { height: 7px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .progress > i { display: block; height: 100%; border-radius: 999px; transition: width .4s ease; }
+
+    .vault-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding-top: 12px; border-top: 1px solid #F1F5F9;
+    }
+    .weight-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+    .weight-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+    /* Empty */
+    .empty {
+      background: var(--surface); border: 1px dashed var(--border);
+      border-radius: var(--radius); padding: 48px 24px; text-align: center; display: none;
+    }
+    .empty.show { display: block; }
+    .empty .icon-wrap {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; margin: 0 auto 16px;
+    }
+    .empty h3 { font-size: 18px; font-weight: 700; margin: 0 0 6px; }
+    .empty p { color: var(--text-2); font-size: 14.5px; margin: 0 0 20px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 100;
+      background: var(--text); color: #fff;
+      padding: 12px 16px; border-radius: 10px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: var(--shadow-lg); font-size: 14px; font-weight: 500;
+      transform: translateY(20px); opacity: 0; pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: var(--accent); }
+    .toast.error { background: var(--danger); }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .vaults { grid-template-columns: repeat(2, 1fr); }
+      .summary { grid-template-columns: 1fr; }
+      .sum-chart { display: none; }
+    }
+    @media (max-width: 640px) {
+      .vaults { grid-template-columns: 1fr; }
+      .sum-stats { grid-template-columns: 1fr 1fr; }
+      .page-head { align-items: flex-start; }
+      .page-head .actions { width: 100%; }
+      .page-head .actions .btn { flex: 1; }
+      .topbar-actions .btn span.label { display: none; }
+      .topbar-actions .btn { padding: 10px; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .search { min-width: 0; }
+      .sum-total { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="5_dashboard.html" class="brand">
+        <span class="brand-mark"><i data-lucide="vault" width="17" height="17"></i></span>
+        Investment Vaults
+      </a>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="bell-btn" aria-label="Notificaciones">
+          <i data-lucide="bell" width="19" height="19"></i>
+          <span class="dot"></span>
+        </button>
+        <a href="6_aportacion.html" class="btn btn-primary">
+          <i data-lucide="plus" width="16" height="16"></i>
+          <span class="label">Nueva aportación</span>
+        </a>
+        <div class="user-wrap">
+          <button class="avatar" id="avatar-btn" aria-label="Menú de usuario" aria-haspopup="true" aria-expanded="false">?</button>
+          <div class="menu" id="user-menu" role="menu">
+            <div class="menu-head">
+              <div class="name" id="menu-name">Usuario</div>
+              <div class="email" id="menu-email">—</div>
+            </div>
+            <a href="7_perfil.html" class="menu-item" role="menuitem">
+              <i data-lucide="user" width="16" height="16"></i> Mi perfil
+            </a>
+            <a href="8_catalogo.html" class="menu-item" role="menuitem">
+              <i data-lucide="sparkles" width="16" height="16"></i> Catálogo de ejemplos
+            </a>
+            <a href="4_crear_vault.html" class="menu-item" role="menuitem">
+              <i data-lucide="plus-circle" width="16" height="16"></i> Crear vault
+            </a>
+            <button class="menu-item danger" id="logout-btn" role="menuitem">
+              <i data-lucide="log-out" width="16" height="16"></i> Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+    <div class="container">
+
+      <div class="page-head">
+        <div>
+          <h1 id="greeting">Hola 👋</h1>
+          <p>Este es el estado actual de tu cartera por objetivos.</p>
+        </div>
+        <div class="actions">
+          <a href="8_catalogo.html" class="btn btn-outline">
+            <i data-lucide="sparkles" width="16" height="16"></i> Ver ejemplos
+          </a>
+          <a href="4_crear_vault.html" class="btn btn-primary">
+            <i data-lucide="plus" width="16" height="16"></i> Crear vault
+          </a>
+        </div>
+      </div>
+
+      <!-- Resumen global -->
+      <section class="summary" aria-label="Resumen global de la cartera">
+        <div>
+          <div class="sum-label">Valor actual de la cartera</div>
+          <div class="sum-total" id="sum-total">—</div>
+          <div class="sum-delta" id="sum-delta">
+            <i data-lucide="trending-up" width="16" height="16"></i>
+            <span>—</span>
+          </div>
+          <div class="sum-stats">
+            <div class="sum-stat">
+              <div class="k">Invertido</div>
+              <div class="v" id="sum-invested">—</div>
+            </div>
+            <div class="sum-stat">
+              <div class="k">Rendimiento</div>
+              <div class="v" id="sum-return">—</div>
+            </div>
+            <div class="sum-stat">
+              <div class="k">Vaults</div>
+              <div class="v" id="sum-vaults">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="sum-chart">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+            <div class="sum-label" style="margin:0;">Evolución últimos 12 meses</div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#34D399"></span> Valor</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#60A5FA"></span> Aportado</span>
+            </div>
+          </div>
+          <svg id="agg-chart" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94A3B8;margin-top:8px;">
+            <span>Ene</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <h2>Tus vaults</h2>
+        <div class="search">
+          <i data-lucide="search" width="16" height="16"></i>
+          <input type="search" id="search-input" placeholder="Buscar vault…" aria-label="Buscar vault" />
+        </div>
+      </div>
+
+      <section class="vaults" id="vaults-grid" aria-live="polite"></section>
+
+      <div class="empty" id="empty-search">
+        <div class="icon-wrap"><i data-lucide="search-x" width="26" height="26"></i></div>
+        <h3>Sin resultados</h3>
+        <p>No hay ningún vault que coincida con tu búsqueda.</p>
+        <button class="btn btn-outline" id="clear-search">Limpiar búsqueda</button>
+      </div>
+
+      <div class="empty" id="empty-vaults">
+        <div class="icon-wrap"><i data-lucide="vault" width="26" height="26"></i></div>
+        <h3>Aún no tienes vaults</h3>
+        <p>Crea tu primer vault para empezar a organizar tu inversión por objetivos.</p>
+        <a href="4_crear_vault.html" class="btn btn-primary">
+          <i data-lucide="plus" width="16" height="16"></i> Crear mi primer vault
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <i data-lucide="check-circle" width="18" height="18"></i>
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    /* ======================================================
+       SESIÓN
+       ====================================================== */
+    const SESSION_KEY = 'ivm_session';
+    let session = null;
+    try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+    if (!session) {
+      window.location.replace('2_login.html');
+    }
+
+    /* ======================================================
+       DATOS MOCK
+       ====================================================== */
+    const STORAGE_KEY = 'ivm_data';
+
+    const SEED_DATA = {
+      vaults: [
+        {
+          id: 'v1', name: 'Fondo de Emergencia', icon: 'shield', color: '#10B981',
+          goal: 10000, invested: 7500, current: 7800,
+          history: [6200,6400,6550,6900,7050,7200,7350,7500,7600,7700,7750,7800],
+          products: [
+            { name: 'Fondo Monetario Euro', isin: 'ES0000000001', type: 'Fondo',  weight: 70, invested: 5250, current: 5460 },
+            { name: 'ETF Liquidez EUR',     isin: 'IE00B3XXRP09', type: 'ETF',    weight: 30, invested: 2250, current: 2340 }
+          ],
+          contributions: [
+            { date: '2025-11-02', amount: 200, note: 'Aportación mensual' },
+            { date: '2025-10-02', amount: 200, note: 'Aportación mensual' },
+            { date: '2025-09-02', amount: 300, note: 'Refuerzo' }
+          ]
+        },
+        {
+          id: 'v2', name: 'Largo Plazo', icon: 'trending-up', color: '#2563EB',
+          goal: 50000, invested: 20000, current: 22400,
+          history: [15000,16000,17200,18000,19000,19800,20500,21200,21800,22000,22200,22400],
+          products: [
+            { name: 'MSCI World UCITS ETF',        isin: 'IE00B4L5Y983', type: 'ETF',   weight: 60, invested: 12000, current: 13440 },
+            { name: 'S&P 500 UCITS ETF',           isin: 'IE00B5BMR087', type: 'ETF',   weight: 25, invested: 5000,  current: 5600  },
+            { name: 'Fondo Renta Variable Global', isin: 'ES0000000002', type: 'Fondo', weight: 15, invested: 3000,  current: 3360  }
+          ],
+          contributions: [
+            { date: '2025-11-05', amount: 500, note: 'Aportación mensual' },
+            { date: '2025-10-05', amount: 500, note: 'Aportación mensual' },
+            { date: '2025-09-05', amount: 500, note: 'Aportación mensual' }
+          ]
+        },
+        {
+          id: 'v3', name: 'Universidad', icon: 'graduation-cap', color: '#F59E0B',
+          goal: 30000, invested: 12000, current: 12480,
+          history: [9800,10100,10400,10700,11000,11200,11500,11700,11900,12100,12300,12480],
+          products: [
+            { name: 'Fondo Mixto Conservador', isin: 'ES0000000003', type: 'Fondo',  weight: 80, invested: 9600, current: 9984 },
+            { name: 'Bitcoin (BTC)',           isin: 'CRYPTO-BTC',   type: 'Cripto', weight: 20, invested: 2400, current: 2496 }
+          ],
+          contributions: [
+            { date: '2025-10-15', amount: 300, note: 'Aportación mensual' },
+            { date: '2025-09-15', amount: 300, note: 'Aportación mensual' }
+          ]
+        }
+      ]
+    };
+
+    // Reseed si ivm_data no existe, está corrupto O está vacío
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.vaults) && parsed.vaults.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      const seed = JSON.parse(JSON.stringify(SEED_DATA));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(seed)); } catch (e) {}
+      return seed;
+    }
+
+    let currentData = loadData();
+    let currentFilter = '';
+
+    /* ======================================================
+       HELPERS
+       ====================================================== */
+    const fmtEUR = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
+    const fmtEUR0 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+    const fmtPct = (n) => (n >= 0 ? '+' : '') + n.toFixed(2).replace('.', ',') + '%';
+
+    function sparkline(values, color, width = 200, height = 44) {
+      if (!values || values.length < 2) return '';
+      const min = Math.min(...values), max = Math.max(...values);
+      const range = max - min || 1;
+      const stepX = width / (values.length - 1);
+      const pts = values.map((v, i) => {
+        const x = i * stepX;
+        const y = height - ((v - min) / range) * (height - 8) - 4;
+        return [x, y];
+      });
+      const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      const area = d + ` L${width},${height} L0,${height} Z`;
+      const id = 'g-' + Math.random().toString(36).slice(2, 8);
+      return `
+        <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${color}" stop-opacity=".25"/>
+              <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="${area}" fill="url(#${id})"/>
+          <path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+    }
+
+    function buildInvestedSeries(valueSeries, finalInvested) {
+      const n = valueSeries.length;
+      if (!n) return [];
+      const start = finalInvested * 0.6;
+      const series = [];
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1 || 1);
+        const eased = 1 - Math.pow(1 - t, 1.6);
+        const noise = Math.sin(i * 1.7) * finalInvested * 0.015;
+        series.push(start + (finalInvested - start) * eased + noise);
+      }
+      series[n - 1] = finalInvested;
+      return series;
+    }
+
+    function drawAggChart(valueSeries, investedSeries) {
+      const svg = document.getElementById('agg-chart');
+      if (!svg) return;
+      if (!valueSeries.length) { svg.innerHTML = ''; return; }
+
+      const w = 400, h = 140;
+      const allValues = [...valueSeries, ...investedSeries];
+      const min = Math.min(...allValues), max = Math.max(...allValues);
+      const range = max - min || 1;
+      const stepX = w / (valueSeries.length - 1 || 1);
+
+      const toPoints = (arr) => arr.map((v, i) => {
+        const x = i * stepX;
+        const y = h - ((v - min) / range) * (h - 20) - 10;
+        return [x, y];
+      });
+      const toPath = (pts) => pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+
+      const valuePts = toPoints(valueSeries);
+      const investedPts = toPoints(investedSeries);
+
+      const valuePath = toPath(valuePts);
+      const investedPath = toPath(investedPts);
+      const valueArea = valuePath + ` L${w},${h} L0,${h} Z`;
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="agg-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#34D399" stop-opacity=".30"/>
+            <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="${valueArea}" fill="url(#agg-grad)"/>
+        <path d="${investedPath}" fill="none" stroke="#60A5FA" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+        <path d="${valuePath}" fill="none" stroke="#34D399" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      toast.classList.remove('success', 'error');
+      toast.classList.add('show', type);
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    /* ======================================================
+       RENDER
+       ====================================================== */
+    function renderGreeting() {
+      const firstName = session?.name ? session.name.split(' ')[0] : null;
+      document.getElementById('greeting').textContent = firstName ? `Hola, ${firstName} 👋` : 'Hola 👋';
+      document.getElementById('menu-name').textContent = session?.name || 'Usuario';
+      document.getElementById('menu-email').textContent = session?.email || '—';
+      const initial = (session?.name?.trim()?.[0] || '?').toUpperCase();
+      document.getElementById('avatar-btn').textContent = initial;
+    }
+
+    function computeTotals() {
+      const invested = currentData.vaults.reduce((a, v) => a + v.invested, 0);
+      const current  = currentData.vaults.reduce((a, v) => a + v.current, 0);
+      const ret = current - invested;
+      const retPct = invested ? (ret / invested) * 100 : 0;
+      return { invested, current, ret, retPct };
+    }
+
+    function renderSummary() {
+      const t = computeTotals();
+      document.getElementById('sum-total').textContent    = fmtEUR.format(t.current);
+      document.getElementById('sum-invested').textContent = fmtEUR.format(t.invested);
+      document.getElementById('sum-return').textContent   = `${t.ret >= 0 ? '+' : ''}${fmtEUR.format(t.ret)} (${fmtPct(t.retPct)})`;
+      document.getElementById('sum-vaults').textContent   = currentData.vaults.length;
+
+      // Delta: SOLO porcentaje
+      const delta = document.getElementById('sum-delta');
+      delta.classList.toggle('neg', t.ret < 0);
+      delta.innerHTML = `${t.ret >= 0
+        ? '<i data-lucide="trending-up" width="16" height="16"></i>'
+        : '<i data-lucide="trending-down" width="16" height="16"></i>'}
+        <span>${fmtPct(t.retPct)} sobre invertido</span>`;
+
+      // Serie agregada de valor
+      const len = currentData.vaults[0]?.history?.length || 0;
+      const valueSeries = Array.from({ length: len }, (_, i) =>
+        currentData.vaults.reduce((a, v) => a + (v.history?.[i] || 0), 0)
+      );
+
+      // Serie agregada de aportado (mock coherente que acaba en t.invested)
+      const investedSeries = buildInvestedSeries(valueSeries, t.invested);
+
+      drawAggChart(valueSeries, investedSeries);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderVaults() {
+      const grid = document.getElementById('vaults-grid');
+      const emptySearch = document.getElementById('empty-search');
+      const emptyVaults = document.getElementById('empty-vaults');
+
+      if (!currentData.vaults.length) {
+        grid.innerHTML = '';
+        emptyVaults.classList.add('show');
+        emptySearch.classList.remove('show');
+        return;
+      }
+      emptyVaults.classList.remove('show');
+
+      const filtered = currentData.vaults.filter(v =>
+        v.name.toLowerCase().includes(currentFilter.toLowerCase())
+      );
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        emptySearch.classList.add('show');
+        return;
+      }
+      emptySearch.classList.remove('show');
+
+      const totalCurrent = currentData.vaults.reduce((a, v) => a + v.current, 0);
+
+      grid.innerHTML = filtered.map(v => {
+        const ret = v.current - v.invested;
+        const retPct = v.invested ? (ret / v.invested) * 100 : 0;
+        const progress = Math.min(100, Math.max(0, (v.current / v.goal) * 100));
+        const weight = totalCurrent ? (v.current / totalCurrent) * 100 : 0;
+
+        return `
+          <a class="vault-card" href="5_1_detalle_vault.html?id=${v.id}" aria-label="Ver detalle de ${v.name}">
+            <div class="vault-top">
+              <span class="vault-icon" style="background:${v.color}1A;color:${v.color}">
+                <i data-lucide="${v.icon}" width="18" height="18"></i>
+              </span>
+              <div class="vault-title">
+                <h3>${v.name}</h3>
+                <div class="obj">Objetivo: ${fmtEUR0.format(v.goal)}</div>
+              </div>
+              <div class="vault-amount">
+                <div class="amt">${fmtEUR0.format(v.current)}</div>
+                <div class="ret ${ret >= 0 ? 'pos' : 'neg'}">${ret >= 0 ? '+' : ''}${fmtPct(retPct)}</div>
+              </div>
+            </div>
+
+            <div class="vault-chart">${sparkline(v.history, v.color)}</div>
+
+            <div>
+              <div class="progress-line">
+                <span>Progreso</span>
+                <strong>${progress.toFixed(1).replace('.', ',')}%</strong>
+              </div>
+              <div class="progress">
+                <i style="width:${progress}%;background:${v.color}"></i>
+              </div>
+            </div>
+
+            <div class="vault-foot">
+              <span class="weight-pill"><span class="dot" style="background:${v.color}"></span> ${weight.toFixed(1).replace('.', ',')}% de la cartera</span>
+              <span class="btn btn-outline" style="padding:6px 10px;font-size:12.5px;">
+                <i data-lucide="plus" width="14" height="14"></i> Aportar
+              </span>
+            </div>
+          </a>`;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* ======================================================
+       EVENTOS
+       ====================================================== */
+    const avatarBtn = document.getElementById('avatar-btn');
+    const userMenu = document.getElementById('user-menu');
+    avatarBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = userMenu.classList.toggle('open');
+      avatarBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', () => {
+      userMenu.classList.remove('open');
+      avatarBtn.setAttribute('aria-expanded', 'false');
+    });
+    userMenu.addEventListener('click', (e) => e.stopPropagation());
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      localStorage.removeItem(SESSION_KEY);
+      window.location.href = '2_login.html';
+    });
+
+    document.getElementById('bell-btn').addEventListener('click', () => {
+      showToast('No tienes notificaciones nuevas', 'success');
+    });
+
+    const searchInput = document.getElementById('search-input');
+    searchInput.addEventListener('input', () => {
+      currentFilter = searchInput.value.trim();
+      renderVaults();
+    });
+    document.getElementById('clear-search').addEventListener('click', () => {
+      searchInput.value = '';
+      currentFilter = '';
+      renderVaults();
+      searchInput.focus();
+    });
+
+    /* ======================================================
+       INIT
+       ====================================================== */
+    renderGreeting();
+    renderSummary();
+    renderVaults();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
